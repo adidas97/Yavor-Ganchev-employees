@@ -1,0 +1,103 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Employee Overlap Analyzer";
+}
+
+<div class="container py-5">
+    @* --- Header Section --- *@
+    <div class="text-center mb-5">
+        <h1 class="display-4 fw-bold text-primary">Project Overlap Finder</h1>
+        <p class="lead text-muted">Identify the pair of employees who worked together on common projects for the longest period.</p>
+    </div>
+
+    @* --- Upload Section --- *@
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card shadow-sm border-0 bg-light">
+                <div class="card-body p-4">
+                    <form method="post" enctype="multipart/form-data" class="row g-3">
+                        <div class="col-sm-9">
+                            <label for="csvFile" class="form-label fw-semibold">Select CSV File</label>
+                            <input type="file" name="csvFile" id="csvFile" accept=".csv" class="form-control" required />
+                        </div>
+                        <div class="col-sm-3 d-flex align-items-end">
+                            <button type="submit" class="btn btn-primary w-100 shadow-sm">
+                                <i class="bi bi-upload"></i> Analyze
+                            </button>
+                        </div>
+                    </form>
+
+                    @* Display validation errors if any *@
+                    <div asp-validation-summary="All" class="text-danger mt-3 small"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    @* --- Results Section (DataGrid) --- *@
+    @if (Model.Result != null)
+    {
+        <div class="row justify-content-center mt-5">
+            <div class="col-md-10">
+                <div class="card border-0 shadow">
+                    <div class="card-header bg-dark text-white p-3">
+                        <h5 class="mb-0">Longest Working Pair Result</h5>
+                    </div>
+                    <div class="card-body">
+                        @* Summary Requirement: EmpID1, EmpID2, TotalDays *@
+                        <div class="alert alert-success d-flex justify-content-between align-items-center mb-4">
+                            <div>
+                                <span class="text-uppercase small fw-bold d-block">Identified Pair (Emp1 Id, Emp2 Id, Total Days)</span>
+                                <span class="fs-4 fw-bold">@Model.Result.Summary</span>
+                            </div>
+                            <div class="text-end">
+                                <span class="badge bg-success px-3 py-2">Success</span>
+                            </div>
+                        </div>
+
+                        <h6 class="fw-bold mb-3">Common Projects Details (DataGrid)</h6>
+                        <div class="table-responsive">
+                            <table class="table table-hover border">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th class="py-3">Employee ID #1</th>
+                                        <th class="py-3">Employee ID #2</th>
+                                        <th class="py-3">Project ID</th>
+                                        <th class="py-3">Days worked</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var project in Model.Result.ProjectDetails)
+                                    {
+                                        <tr>
+                                            <td class="align-middle">@Model.Result.EmployeeId1</td>
+                                            <td class="align-middle">@Model.Result.EmployeeId2</td>
+                                            <td class="align-middle">
+                                                <span class="badge rounded-pill bg-outline-secondary border text-dark">
+                                                    ID: @project.ProjectID
+                                                </span>
+                                            </td>
+                                            <td class="align-middle fw-bold">@project.Days</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                                <tfoot class="table-light">
+                                    <tr class="fw-bold">
+                                        <td colspan="3" class="text-end">Total Overlap Days Together:</td>
+                                        <td class="text-primary fs-5">@Model.Result.TotalOverlapDays</td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    @* Enable client-side validation *@
+    <partial name="_ValidationScriptsPartial" />
+}
